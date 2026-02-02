@@ -7,6 +7,14 @@ Route::get('/', function () {
 });
 
 Route::post('/api/chat/send', function (Illuminate\Http\Request $request) {
+    // Static API Key Validation
+    $apiKey = $request->header('X-API-KEY');
+    $validKey = 'static-demo-key-2026'; // REPLCE THIS with your logic later
+
+    if ($apiKey !== $validKey) {
+        return response()->json(['reply' => 'Unauthorized: Invalid API Key'], 401);
+    }
+
     $message = strtolower($request->input('message'));
 
     if (str_contains($message, 'hello') || str_contains($message, 'hi')) {

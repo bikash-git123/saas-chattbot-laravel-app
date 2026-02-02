@@ -164,11 +164,18 @@
             // 3. Default relative path for internal use
 
             let apiUrl = '/api/chat/send';
+            let apiKey = '';
 
-            if (window.ChatbotConfig && window.ChatbotConfig.apiUrl) {
-                apiUrl = window.ChatbotConfig.apiUrl;
+            if (window.ChatbotConfig) {
+                if (window.ChatbotConfig.apiUrl) apiUrl = window.ChatbotConfig.apiUrl;
+                if (window.ChatbotConfig.apiKey) apiKey = window.ChatbotConfig.apiKey;
             } else if (this.getAttribute('api-url')) {
                 apiUrl = this.getAttribute('api-url');
+            }
+
+            // Allow apiKey attribute override on element
+            if (this.getAttribute('api-key')) {
+                apiKey = this.getAttribute('api-key');
             }
 
             try {
@@ -179,10 +186,15 @@
                         'Accept': 'application/json',
                         // CSRF token is only needed for same-origin requests usually, 
                         // but if we are same-origin, we try to include it.
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                        'X-API-KEY': apiKey
                     },
                     body: JSON.stringify({ message: message })
                 });
+
+                if (response.status === 401 || response.status === 403) {
+                    return "Authentication failed. Please check your API usage.";
+                }
 
                 if (!response.ok) {
                     throw new Error('Network response was not ok');
